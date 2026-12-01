@@ -1356,13 +1356,13 @@ function seedDefaults(){
   var B = { id: uid(), name:'אימון B', exercises:[
     fillMuscles({ name:'רומניאן דדליפט (RDL) / כפיפת ברכיים', primary:'hamstrings',
       secondary:['glutes','erectors','adductors','core','calves'], sets:3, reps:8, reps2:12, kg:50 }),
-    fillMuscles({ name:'משיכה בפולי עליון / פול-אובר', primary:'back',
+    fillMuscles({ name:'משיכה בפולי עליון (אחיזה בינונית/רחבה) / פול-אובר', primary:'back',
       secondary:['biceps','delt_rear','traps'], sets:3, reps:8, reps2:12, kg:45 }),
     fillMuscles({ name:'לאנג׳ים / ספליט סקוואט בולגרי', primary:'quads',
       secondary:['glutes','hamstrings','adductors','core'], sets:3, reps:8, reps2:12, kg:20 }),
     fillMuscles({ name:'לחיצת כתפיים בישיבה (משקולות יד / מכונה)', primary:'delt_front',
       secondary:['delt_side','triceps','traps'], sets:3, reps:8, reps2:12, kg:20 }),
-    fillMuscles({ name:'גלגלת בטן / הנפות רגליים בתלייה', primary:'core',
+    fillMuscles({ name:'עבודת בטן / גלגלת בטן / הנפות רגליים בתלייה', primary:'core',
       secondary:['obliques','hipflexors','shoulders'], sets:3, reps:10, reps2:15, kg:0 })
   ]};
   programs.push(A, B); saveProgams(); renderPrograms(); renderHome(); refreshExerciseNames();
