@@ -1901,44 +1901,94 @@ function exportData(){
     app:'StrongLog', version:1, exportedAt: new Date().toISOString(),
     programs: programs, sessions: sessions
   };
-  var blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement('a');
-  a.href = url; a.download = 'stronglog-' + todayStr() + '.json';
-  document.body.appendChild(a); a.click();
-  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 400);
-  toast('קובץ הגיבוי נוצר');
+  var json = JSON.stringify(payload, null, 2);
+  var bd = openSheet('<h3>גיבוי נתונים</h3>' +
+    '<p>' + programs.length + ' תוכניות · ' + sessions.length + ' אימונים · ' + Math.round(json.length/1024) + ' KB. ' +
+    'שמור את הקובץ או העתק את התוכן למקום בטוח.</p>' +
+    '<div class="sheet-acts">' +
+      '<button class="btn btn-primary btn-full" data-dl>הורדת קובץ JSON</button>' +
+      '<button class="btn btn-teal btn-full" data-cp>העתקה ללוח</button>' +
+      '<button class="btn btn-ghost btn-full" data-no>סגירה</button>' +
+    '</div><textarea class="inp" id="expTxt" readonly style="margin-top:12px;font-size:.72rem;min-height:90px;direction:ltr;text-align:left"></textarea>');
+  var ta = bd.querySelector('#expTxt');
+  ta.value = json;
+  bd.querySelector('[data-no]').addEventListener('click', function(){ closeSheet(); });
+  bd.querySelector('[data-dl]').addEventListener('click', function(){
+    try{
+      var blob = new Blob([json], { type:'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'stronglog-' + todayStr() + '.json';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 400);
+      toast('קובץ הגיבוי נוצר');
+    }catch(e){ toast('ההורדה נחסמה — אפשר להעתיק ללוח במקום', 'err'); }
+  });
+  bd.querySelector('[data-cp]').addEventListener('click', function(){
+    function fallback(){
+      try{ ta.focus(); ta.select(); ta.setSelectionRange(0, json.length);
+        var ok = document.execCommand && document.execCommand('copy');
+        toast(ok ? 'הועתק ללוח ✓' : 'בחר את הטקסט והעתק ידנית', ok ? '' : 'err');
+      }catch(e){ toast('בחר את הטקסט והעתק ידנית', 'err'); }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(json).then(function(){ toast('הועתק ללוח ✓'); }, fallback);
+    }else fallback();
+  });
 }
 function importData(){
+  askOptions({ title:'ייבוא נתונים', options:[
+    { title:'בחירת קובץ גיבוי', sub:'קובץ JSON מהמכשיר', icon:'i-up', value:'file' },
+    { title:'הדבקת טקסט גיבוי', sub:'הדבקת תוכן הגיבוי שהועתק', icon:'i-copy', tone:'t', value:'paste' }
+  ]}).then(function(v){
+    if(v === 'file') importFromFile();
+    else if(v === 'paste') importFromPaste();
+  });
+}
+function importFromPaste(){
+  var bd = openSheet('<h3>הדבקת גיבוי</h3><p>הדבק כאן את תוכן קובץ הגיבוי.</p>' +
+    '<textarea class="inp" id="impTxt" placeholder=\'{"app":"StrongLog"...\' style="min-height:120px;direction:ltr;text-align:left;font-size:.75rem" data-autofocus></textarea>' +
+    '<div class="sheet-acts" style="margin-top:12px"><button class="btn btn-primary btn-full" data-go>ייבוא</button>' +
+    '<button class="btn btn-ghost btn-full" data-no>ביטול</button></div>');
+  bd.querySelector('[data-no]').addEventListener('click', function(){ closeSheet(); });
+  bd.querySelector('[data-go]').addEventListener('click', function(){
+    var raw = bd.querySelector('#impTxt').value;
+    closeSheet();
+    applyImport(raw);
+  });
+}
+function applyImport(raw){
+  var data;
+  try{ data = JSON.parse(raw); }
+  catch(e){ toast('הטקסט אינו JSON תקין', 'err'); return; }
+  if(!data || (!Array.isArray(data.programs) && !Array.isArray(data.sessions))){
+    toast('לא נמצאו נתוני StrongLog', 'err'); return;
+  }
+  askConfirm({
+    title:'ייבוא נתונים',
+    text:'הגיבוי מכיל ' + (data.programs||[]).length + ' תוכניות ו-' + (data.sessions||[]).length +
+      ' אימונים. הנתונים הקיימים יוחלפו.',
+    ok:'ייבוא והחלפה', danger:true
+  }).then(function(yes){
+    if(!yes) return;
+    programs = Array.isArray(data.programs) ? data.programs : [];
+    sessions = Array.isArray(data.sessions) ? data.sessions : [];
+    programs.forEach(function(p){ if(!Array.isArray(p.exercises)) p.exercises = []; p.exercises.forEach(fillMuscles); });
+    sessions.sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
+    saveProgams(); saveSessions();
+    refreshExerciseNames(); renderHome(); renderPrograms();
+    toast('הנתונים יובאו בהצלחה ✓');
+  });
+}
+function importFromFile(){
   var inp = document.createElement('input');
   inp.type = 'file'; inp.accept = 'application/json,.json';
   inp.addEventListener('change', function(){
     var f = inp.files && inp.files[0];
     if(!f) return;
     var r = new FileReader();
-    r.onload = function(){
-      var data;
-      try{ data = JSON.parse(r.result); }
-      catch(e){ toast('הקובץ אינו תקין', 'err'); return; }
-      if(!data || (!Array.isArray(data.programs) && !Array.isArray(data.sessions))){
-        toast('לא נמצאו נתוני StrongLog בקובץ', 'err'); return;
-      }
-      askConfirm({
-        title:'ייבוא נתונים',
-        text:'הקובץ מכיל ' + (data.programs||[]).length + ' תוכניות ו-' + (data.sessions||[]).length +
-          ' אימונים. הנתונים הקיימים יוחלפו.',
-        ok:'ייבוא והחלפה', danger:true
-      }).then(function(yes){
-        if(!yes) return;
-        programs = Array.isArray(data.programs) ? data.programs : [];
-        sessions = Array.isArray(data.sessions) ? data.sessions : [];
-        programs.forEach(function(p){ (p.exercises||[]).forEach(fillMuscles); });
-        sessions.sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
-        saveProgams(); saveSessions();
-        refreshExerciseNames(); renderHome(); renderPrograms();
-        toast('הנתונים יובאו בהצלחה ✓');
-      });
-    };
+    r.onload = function(){ applyImport(r.result); };
+    r.onerror = function(){ toast('קריאת הקובץ נכשלה', 'err'); };
     r.readAsText(f);
   });
   inp.click();
