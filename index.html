@@ -659,10 +659,12 @@ var K_ACTIVE   = 'strength_active_v1';
 var K_THEME    = 'strength_theme_v1';
 
 var MUSCLES = {
-  chest:'חזה', back:'גב', shoulders:'כתפיים',
-  biceps:'ביצפס', triceps:'טריצפס', core:'ליבה',
-  glutes:'גלוטאוס', quads:'קוודריספס',
-  hamstrings:'המסטרינג', calves:'שוקיים'
+  chest:'חזה', back:'גב רחב', traps:'טרפז',
+  delt_front:'כתף קדמית', delt_side:'כתף אמצעית', delt_rear:'כתף אחורית', shoulders:'כתפיים',
+  biceps:'יד קדמית', triceps:'יד אחורית', forearms:'אמות',
+  core:'ליבה', obliques:'אלכסונים', hipflexors:'כופפי ירך', erectors:'זוקפי גב',
+  glutes:'ישבן', quads:'ארבע-ראשי', hamstrings:'המסטרינג',
+  adductors:'מקרבי ירך', calves:'תאומים'
 };
 var MUSCLE_KEYS = Object.keys(MUSCLES);
 var DAYS_HE = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
@@ -671,10 +673,12 @@ var DAYS_SHORT = ['א','ב','ג','ד','ה','ו','ש'];
 var KG_STEP = 2.5, REP_STEP = 1;
 var MIN_SESSIONS_FOR_TREND = 5, MIN_DAYS_FOR_TREND = 21;
 
-var COMMON_EXERCISES = ['לחיצת חזה במוט','לחיצת חזה בשיפוע','שכיבות סמיכה','פרפר בכבלים',
-  'מתח','חתירה במוט','חתירה בכבל','פולי עליון','לחיצת כתפיים','הרחקות צד','פייס פול',
-  'כפיפת מרפק במוט','כפיפת מרפק בפטיש','פשיטת מרפק בכבלים','צרפתי','סקוואט','לחיצת רגליים',
-  'מכרעים','דדליפט','דדליפט רומני','כפיפת ברכיים','פשיטת ברכיים','הרמת עקבים','פלאנק','כפיפות בטן'];
+var COMMON_EXERCISES = ['לחיצת חזה במוט','לחיצת חזה בשיפוע','לחיצת חזה במשקולות יד','שכיבות סמיכה',
+  'פרפר במכונה','פרפר בכבלים','מתח','מתח בתוספת משקל','חתירה במוט','חתירה בכבל','משיכה בפולי עליון',
+  'פול-אובר','לחיצת כתפיים בישיבה','הרחקות צד','פייס פול','כפיפת מרפקים בעמידה','כפיפת מרפק בפטיש',
+  'פשיטת מרפקים בפולי','צרפתי','סקוואט','לחיצת רגליים בשיפוע','לאנג׳ים','ספליט סקוואט בולגרי',
+  'רומניאן דדליפט (RDL)','דדליפט','כפיפת ברכיים','פשיטת ברכיים','הרמת עקבים','פלאנק','גלגלת בטן',
+  'הנפות רגליים בתלייה','כפיפות בטן'];
 
 /* ---------------------------- state ---------------------------- */
 var programs = [], sessions = [], active = null;
@@ -882,7 +886,7 @@ function sessionVolume(s){
 function sessionMuscles(s){
   var out = [];
   (s.entries || []).forEach(function(e){
-    musclesOf(e).forEach(function(m){ if(out.indexOf(m) < 0) out.push(m); });
+    if(e.primary && out.indexOf(e.primary) < 0 && (e.sets || []).length) out.push(e.primary);
   });
   return out;
 }
@@ -1260,7 +1264,8 @@ function renderPrograms(){
   }else{
     html += programs.map(function(p){
       var ms = {};
-      (p.exercises||[]).forEach(function(e){ musclesOf(e).forEach(function(m){ ms[m] = 1; }); });
+      (p.exercises||[]).forEach(function(e){ if(e.primary) ms[e.primary] = 1; });
+      var msKeys = Object.keys(ms), extra = Math.max(0, msKeys.length - 6);
       var totalSets = (p.exercises||[]).reduce(function(a,e){ return a + e.sets; }, 0);
       return '<div class="prog-card">' +
         '<div class="top">' +
@@ -1268,7 +1273,9 @@ function renderPrograms(){
           '<span class="nm">' + esc(p.name) + '</span>' +
           '<button class="dots-btn" data-prog="' + esc(p.id) + '" aria-label="אפשרויות לתוכנית ' + esc(p.name) + '">' + svgIcon('i-dots') + '</button>' +
         '</div>' +
-        '<div class="chips" style="margin-bottom:10px">' + Object.keys(ms).map(function(m){ return '<span class="chip p">' + MUSCLES[m] + '</span>'; }).join('') + '</div>' +
+        '<div class="chips" style="margin-bottom:10px">' +
+          msKeys.slice(0, 6).map(function(m){ return '<span class="chip p">' + MUSCLES[m] + '</span>'; }).join('') +
+          (extra ? '<span class="chip">+' + extra + '</span>' : '') + '</div>' +
         (p.exercises||[]).map(function(e, i){
           return '<div class="ex-mini"><span class="idx num">' + (i+1) + '</span>' +
             '<span class="g">' + esc(e.name || 'ללא שם') + '</span>' +
@@ -1321,18 +1328,32 @@ function programMenu(id){
   });
 }
 function seedDefaults(){
-  var A = { id: uid(), name:'A — דחיפה', exercises:[
-    fillMuscles({ name:'שכיבות סמיכה', primary:'chest', secondary:['shoulders','triceps'], sets:3, reps:10, kg:60 }),
-    fillMuscles({ name:'לחיצת כתפיים', primary:'shoulders', secondary:['triceps'], sets:3, reps:10, kg:40 }),
-    fillMuscles({ name:'טריצפס כבלים', primary:'triceps', secondary:[], sets:3, reps:12, kg:25 })
+  var A = { id: uid(), name:'אימון A', exercises:[
+    fillMuscles({ name:'לחיצת רגליים בשיפוע / סקוואט', primary:'quads',
+      secondary:['glutes','adductors','hamstrings','erectors'], sets:3, reps:8, reps2:12, kg:80 }),
+    fillMuscles({ name:'לחיצת חזה (מוט / משקולות יד)', primary:'chest',
+      secondary:['triceps','delt_front'], sets:3, reps:8, reps2:12, kg:40 }),
+    fillMuscles({ name:'מתח / מתח בתוספת משקל', primary:'back',
+      secondary:['biceps','delt_rear','traps','forearms'], sets:3, reps:6, reps2:10, kg:0 }),
+    fillMuscles({ name:'פרפר (מכונה / משקולות יד / כבלים)', primary:'chest',
+      secondary:['delt_front'], sets:3, reps:10, reps2:15, kg:20 }),
+    fillMuscles({ name:'כפיפת מרפקים בעמידה / פשיטת מרפקים בפולי', primary:'biceps',
+      secondary:['triceps','forearms','shoulders'], sets:3, reps:10, reps2:15, kg:15 })
   ]};
-  var B = { id: uid(), name:'B — משיכה ורגליים', exercises:[
-    fillMuscles({ name:'מתח', primary:'back', secondary:['biceps'], sets:3, reps:8, kg:0 }),
-    fillMuscles({ name:'חתירה', primary:'back', secondary:['biceps'], sets:3, reps:10, kg:50 }),
-    fillMuscles({ name:'סקוואט', primary:'quads', secondary:['glutes','core'], sets:3, reps:10, kg:60 })
+  var B = { id: uid(), name:'אימון B', exercises:[
+    fillMuscles({ name:'רומניאן דדליפט (RDL) / כפיפת ברכיים', primary:'hamstrings',
+      secondary:['glutes','erectors','adductors','core','calves'], sets:3, reps:8, reps2:12, kg:50 }),
+    fillMuscles({ name:'משיכה בפולי עליון / פול-אובר', primary:'back',
+      secondary:['biceps','delt_rear','traps'], sets:3, reps:8, reps2:12, kg:45 }),
+    fillMuscles({ name:'לאנג׳ים / ספליט סקוואט בולגרי', primary:'quads',
+      secondary:['glutes','hamstrings','adductors','core'], sets:3, reps:8, reps2:12, kg:20 }),
+    fillMuscles({ name:'לחיצת כתפיים בישיבה (משקולות יד / מכונה)', primary:'delt_front',
+      secondary:['delt_side','triceps','traps'], sets:3, reps:8, reps2:12, kg:20 }),
+    fillMuscles({ name:'גלגלת בטן / הנפות רגליים בתלייה', primary:'core',
+      secondary:['obliques','hipflexors','shoulders'], sets:3, reps:10, reps2:15, kg:0 })
   ]};
-  programs.push(A, B); saveProgams(); renderPrograms(); renderHome();
-  toast('נוספו 2 תוכניות מוכנות 💪');
+  programs.push(A, B); saveProgams(); renderPrograms(); renderHome(); refreshExerciseNames();
+  toast('נוספו תוכניות A ו-B 💪');
 }
 
 /* =====================================================================
@@ -1592,7 +1613,7 @@ function requestStart(programId){
 function onStartClick(){
   if(active){ openWorkout(); return; }
   if(!programs.length){
-    askConfirm({ title:'אין תוכנית אימון', text:'אפשר להפעיל שתי תוכניות מוכנות למתחילים, או לבנות תוכנית משלך.', ok:'הפעל תוכניות A/B' })
+    askConfirm({ title:'אין תוכנית אימון', text:'אפשר להפעיל את תוכניות A ו-B המוכנות, או לבנות תוכנית משלך.', ok:'הפעלת תוכניות A ו-B' })
       .then(function(yes){
         if(yes){ switchView('programs'); seedDefaults(); }
         else { switchView('programs'); openProgramEditor(null); }
@@ -2000,7 +2021,7 @@ function settingsMenu(){
     options:[
       { title:'ייצוא גיבוי (JSON)', sub:'שמירת כל הנתונים לקובץ', icon:'i-down', value:'exp' },
       { title:'ייבוא מקובץ', sub:'שחזור נתונים מגיבוי', icon:'i-up', tone:'t', value:'imp' },
-      { title:'תוכניות ברירת מחדל', sub:'הוספת A/B למתחילים', icon:'i-bolt', tone:'o', value:'seed' },
+      { title:'תוכניות ברירת מחדל', sub:'הוספת אימון A ואימון B', icon:'i-bolt', tone:'o', value:'seed' },
       { title:'מחיקת כל הנתונים', sub:'איפוס מלא של האפליקציה', icon:'i-trash', tone:'d', value:'reset' }
     ]
   }).then(function(v){
