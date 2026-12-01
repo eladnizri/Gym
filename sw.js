@@ -1,45 +1,65 @@
-/* StrongLog service worker — cache-first לשלד האפליקציה */
-const CACHE = 'stronglog-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+/* sw.js — StrongLog Service Worker */
+const VERSION = "1.0.1";
+const CACHE = "stronglog-" + VERSION;
+const SHELL = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./icon-192.png",
+  "./icon-512.png",
+];
 
-self.addEventListener('install', e => {
+// install: שומר את השלד ב-cache. לא קוראים skipWaiting — ממתין לאישור המשתמש.
+self.addEventListener("install", e => {
   e.waitUntil(
-    caches.open(CACHE)
-      .then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => null))))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => null))))
   );
 });
 
-self.addEventListener('activate', e => {
+// message: האפליקציה שולחת SKIP_WAITING כשהמשתמש לוחץ "עדכן עכשיו".
+self.addEventListener("message", e => {
+  if (e.data === "SKIP_WAITING") self.skipWaiting();
+});
+
+// activate: מוחק caches ישנים, תובע שליטה, ומשדר VERSION לכל הטאבים.
+self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
       .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
+      .then(() => self.clients.matchAll({ includeUncontrolled: true })
+        .then(clients => clients.forEach(c => c.postMessage({ type: "VERSION", version: VERSION })))
+      )
   );
 });
 
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  const url = new URL(e.request.url);
-  /* גופני Google — cache-first כדי שהאפליקציה תיראה זהה גם במצב לא מקוון */
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+self.addEventListener("fetch", e => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+
+  // גופני Google — cache-first כדי שהאפליקציה תיראה זהה גם אופליין
+  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
     e.respondWith(
-      caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
+      caches.match(req).then(hit => hit || fetch(req).then(res => {
         const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
         return res;
-      }).catch(() => hit))
+      }))
     );
     return;
   }
+
   if (url.origin !== location.origin) return;
+
+  // רשת תחילה, cache כגיבוי — עדכונים נתפסים מיד כשיש אינטרנט
   e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
-      if (res && res.status === 200) {
+    fetch(req)
+      .then(res => {
         const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
-      }
-      return res;
-    }).catch(() => caches.match('./index.html')))
+        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+        return res;
+      })
+      .catch(() => caches.match(req).then(hit => hit || caches.match("./index.html")))
   );
 });

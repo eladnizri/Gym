@@ -542,6 +542,19 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
+
+/* ─── חלון עדכון ─── */
+#update-modal{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;animation:_upd-fade .2s ease}
+#update-modal[hidden]{display:none}
+#update-card{background:var(--surface-2);border-radius:var(--radius-lg);padding:32px 24px 24px;max-width:340px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px;animation:_upd-slide .25s ease;border:1px solid var(--line)}
+.update-icon{font-size:48px;line-height:1}
+#update-card h2{font-size:22px;font-weight:800;margin:0;color:var(--ink)}
+#update-card p{font-size:15px;color:var(--ink2);margin:0;line-height:1.5}
+#update-btn{margin-top:6px;padding:14px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-sm);font-size:17px;font-weight:700;cursor:pointer;width:100%;font-family:inherit}
+#update-btn:active{transform:scale(.97)}
+#update-later{padding:10px;background:transparent;color:var(--ink3);border:none;border-radius:10px;font-size:15px;cursor:pointer;width:100%;font-family:inherit}
+@keyframes _upd-fade{from{opacity:0}to{opacity:1}}
+@keyframes _upd-slide{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
 </style>
 </head>
 <body>
@@ -2099,13 +2112,64 @@ function init(){
     /* לא פותחים כפוי; הכרטיס בבית מציע "המשך אימון" */
   }
 
-  if('serviceWorker' in navigator){
-    window.addEventListener('load', function(){
-      navigator.serviceWorker.register('./sw.js').catch(function(e){ console.warn('SW failed', e); });
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+    window.addEventListener('load', async function(){
+      try{
+        var reg = await navigator.serviceWorker.register('./sw.js');
+        var updateModal = document.getElementById('update-modal');
+        var updateBtn   = document.getElementById('update-btn');
+        var updateLater = document.getElementById('update-later');
+
+        function showUpdatePrompt(worker){
+          if(!updateModal) return;
+          updateModal.hidden = false;
+          updateBtn.onclick = function(){ worker.postMessage('SKIP_WAITING'); };
+          if(updateLater) updateLater.onclick = function(){ updateModal.hidden = true; };
+        }
+
+        if(reg.waiting) showUpdatePrompt(reg.waiting);
+
+        reg.addEventListener('updatefound', function(){
+          var nw = reg.installing;
+          if(!nw) return;
+          nw.addEventListener('statechange', function(){
+            if(nw.state === 'installed' && navigator.serviceWorker.controller){
+              showUpdatePrompt(nw);
+            }
+          });
+        });
+
+        var reloading = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function(){
+          if(!reloading){ reloading = true; location.reload(); }
+        });
+
+        setInterval(function(){ reg.update().catch(function(){}); }, 30 * 60 * 1000);
+
+        navigator.serviceWorker.addEventListener('message', function(e){
+          if(e.data && e.data.type === 'VERSION'){
+            var lbl = document.getElementById('app-version-lbl');
+            if(lbl) lbl.textContent = e.data.version;
+          }
+        });
+      } catch(err){
+        console.warn('SW registration failed:', err);
+      }
     });
   }
 }
 document.addEventListener('DOMContentLoaded', init);
 </script>
+
+<!-- חלון עדכון — מופיע כשיש גרסה חדשה מוכנה -->
+<div id="update-modal" hidden role="dialog" aria-modal="true" aria-labelledby="upd-title">
+  <div id="update-card">
+    <div class="update-icon">🚀</div>
+    <h2 id="upd-title">עדכון זמין!</h2>
+    <p>גרסה חדשה של StrongLog מוכנה.<br>עדכן עכשיו לחווייה טובה יותר.</p>
+    <button id="update-btn">עדכן עכשיו</button>
+    <button id="update-later">אחר כך</button>
+  </div>
+</div>
 </body>
 </html>
