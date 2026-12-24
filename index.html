@@ -624,49 +624,26 @@ body::before{display:none}
 .dots button.on{--c:var(--primary)}
 .tm-name{font-size:1.5rem;font-weight:800}
 .tm-mus{font-size:.8rem;color:var(--ink3);margin-top:3px;line-height:1.45}
-.tm-card .card{margin-bottom:0}
-.rm-card{padding:12px 14px}
-.rm-card .empty{padding:6px 0 2px;text-align:start}
-.hb{display:flex;align-items:flex-end;gap:6px;height:58px;margin-top:10px;direction:ltr}
-.hb div{flex:1;display:grid;grid-template-rows:1fr auto;justify-items:center;gap:4px;height:100%;font-size:.6rem;color:var(--ink3);min-width:0}
-.hb i{width:100%;border-radius:3px;background:var(--surface-3);align-self:end;min-height:3px}
-.hb .c i{background:var(--primary)}
-.hb .c{color:var(--ink);font-weight:600}
-.st-tbl{display:grid;gap:4px}
-.st-r{display:grid;grid-template-columns:30px minmax(0,1.1fr) minmax(0,.9fr) minmax(0,.75fr) 34px 34px;gap:6px;align-items:center;
-  min-height:46px;padding:0 6px;border-radius:11px;border:1px solid transparent;cursor:pointer}
-.st-h{min-height:20px;font-size:.66rem;color:var(--ink3);font-weight:500;cursor:default}
+.tm-top .dots-btn{margin-inline-end:-8px}
+.st-tbl{display:grid;gap:6px}
+.st-r{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr) 44px;gap:8px;align-items:center;
+  min-height:52px;padding:0 6px;border-radius:12px}
+.st-h{min-height:18px;font-size:.7rem;color:var(--ink3);font-weight:500}
 .st-h span{text-align:center}.st-h span:nth-child(2){text-align:start}
-.st-r .n{width:30px;height:32px;border-radius:8px;color:var(--ink3);font-weight:700;font-size:.9rem}
-.st-r .n:active{background:var(--surface-3)}
-.st-r .p{font-size:.78rem;color:var(--ink3);direction:ltr;unicode-bidi:isolate;text-align:right;white-space:nowrap;overflow:hidden}
-.st-r .v{text-align:center;font-weight:700;font-size:1.02rem}
-.st-r .rpe{font-size:.72rem;font-weight:700;background:var(--surface-3);border-radius:6px;text-align:center;padding:3px 0;color:var(--ink2)}
+.st-r .n{color:var(--ink3);font-weight:700;text-align:center}
+.st-r .p{font-size:.82rem;color:var(--ink3);direction:ltr;unicode-bidi:isolate;text-align:right;white-space:nowrap;overflow:hidden}
+.st-r .cell{width:100%;height:42px;border:0;border-radius:10px;background:var(--surface-3);color:var(--ink);
+  text-align:center;font:inherit;font-weight:700;font-size:1.1rem;padding:0}
+.st-r .cell:focus{outline:2px solid var(--primary);outline-offset:-2px}
 .st-r.dn{background:var(--primary-soft)}
-.st-r.sel{border-color:var(--line-strong);background:var(--surface-2)}
-.st-r.dn.sel{border-color:color-mix(in srgb,var(--primary) 55%,transparent);background:var(--primary-soft)}
-.st-ck{width:34px;height:34px;border-radius:9px;border:1.5px solid var(--line-strong);display:grid;place-items:center;color:var(--on-primary)}
+.st-r.dn .cell{background:transparent}
+.st-ck{width:44px;height:42px;border-radius:10px;border:1.5px solid var(--line-strong);display:grid;place-items:center;color:var(--on-primary)}
 .st-ck.on{background:var(--primary);border-color:var(--primary)}
-.st-ck svg{width:16px;height:16px}
-.add-row{min-height:40px;font-size:.84rem;color:var(--ink3);font-weight:600;width:100%}
-.ed{padding:12px}
-.ed-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.ed-h b{font-weight:700;font-size:.92rem}
-.ed-st{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ed-st .lbl{display:block;margin-bottom:5px}
-.ed .stp{background:var(--surface-3);border-color:transparent;padding:3px}
-.ed .stp button{width:42px;min-width:42px;height:44px;border-radius:9px;background:var(--surface-2);color:var(--ink)}
-.ed .stp .v{line-height:44px;font-size:1.2rem;font-weight:800}
-.ed .stp .v u{display:none}
-.rpe-row{display:flex;align-items:center;gap:6px;margin:12px 0}
-.rpe-row .lbl{width:34px;flex-shrink:0}
-.rpe-row button{flex:1;height:38px;border-radius:9px;background:var(--surface-3);color:var(--ink2);font-weight:700;font-size:.9rem}
-.rpe-row button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.sum{display:flex;justify-content:space-between;align-items:baseline;font-size:.84rem;color:var(--ink3);padding:0 4px}
-.sum b{color:var(--ink);font-weight:700}
+.st-ck svg{width:18px;height:18px}
+.add-row{min-height:44px;font-size:.88rem;color:var(--ink3);font-weight:600;width:100%}
 .tm-next{width:100%;min-height:54px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px}
 .tm-next:active{transform:scale(.98)}
-.tm-card.skipped .st-tbl,.tm-card.skipped .ed,.tm-card.skipped .sum{opacity:.4;pointer-events:none}
+.tm-card.skipped .st-tbl{opacity:.4;pointer-events:none}
 
 /* ─── חלון עדכון ─── */
 #update-modal{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;animation:_upd-fade .2s ease}
@@ -1899,107 +1876,41 @@ function renderWorkout(){
   active.entries.forEach(function(e, i){ bindWorkoutCard(body.children[i], e, i); });
   updateWorkoutHeader();
 }
-function entryBest(e){
-  var b = 0;
-  e.sets.forEach(function(s){ if(s.done) b = Math.max(b, e1rm(num(s.kg,0), num(s.reps,0))); });
-  return b;
-}
-function entryVol(e){
-  return e.sets.reduce(function(a, s){ return a + (s.done ? num(s.kg,0) * num(s.reps,0) : 0); }, 0);
-}
-function firstUndone(e){
-  for(var k = 0; k < e.sets.length; k++) if(!e.sets[k].done) return k;
-  return Math.max(0, e.sets.length - 1);
-}
-function selOf(e){
-  return (typeof e.sel === 'number' && e.sel >= 0 && e.sel < e.sets.length) ? e.sel : firstUndone(e);
-}
 function workoutCardHTML(e, i){
   var name = e.sub || e.name;
-  var doneCount = e.sets.filter(function(s){ return s.done; }).length;
   var prev = lastEntryFor(e.name);
-  var sel = selOf(e);
   var isLast = i === active.entries.length - 1;
-
-  /* ---- 1RM: 5 אימונים קודמים + היום ---- */
-  var h = exerciseHistory(e.name).slice(-5);
-  var curBest = entryBest(e);
-  var shown = curBest || (h.length ? h[h.length - 1].best : 0);
-  var dl = curBest && h.length ? pctDelta(h[h.length - 1].best, curBest) : null;
-  var bars = h.map(function(p){ return { lab: dateShort(p.date), v: p.best }; })
-    .concat([{ lab: 'היום', v: curBest, c: true }]);
-  var maxB = Math.max.apply(null, bars.map(function(b){ return b.v; }).concat([1]));
-  var rm = '<div class="card rm-card"><div class="ch"><span class="lbl">1RM משוער' + (h.length ? ' · ' + (h.length + 1) + ' אימונים' : '') + '</span>' +
-      '<b class="num">' + (shown ? Math.round(shown) : '—') + deltaHTML(dl) + '</b></div>' +
-    (h.length
-      ? '<div class="hb" aria-hidden="true">' + bars.map(function(b){
-          return '<div class="' + (b.c ? 'c' : '') + '"><i style="height:' + clamp(Math.round(b.v / maxB * 100), 3, 100) + '%"></i><span>' + b.lab + '</span></div>';
-        }).join('') + '</div>'
-      : '<div class="lbl" style="margin-top:4px">אימון ראשון בתרגיל — הגרף יתמלא מהאימון הבא</div>') +
-  '</div>';
 
   var sug = overloadSuggestion(e.name, e.sets.length ? num(e.sets[0].kg, 0) : 0);
   var hint = sug ? '<div class="tm-hint">' + svgIcon('i-bolt') +
     '<span>מוכן ל-' + fmtKg(sug) + ' ק״ג?</span><button data-apply="' + sug + '">עדכן הכל</button></div>' : '';
 
-  /* ---- טבלת סטים ---- */
   var rows = e.sets.map(function(s, si){
     var ps = prev && prev.sets[si];
-    return '<div class="st-r' + (s.done ? ' dn' : '') + (si === sel ? ' sel' : '') + '" data-row="' + si + '">' +
-      '<button class="n num" data-pick="' + si + '" aria-label="עריכת סט ' + (si+1) + '">' + (si+1) + '</button>' +
+    return '<div class="st-r' + (s.done ? ' dn' : '') + '">' +
+      '<span class="n num">' + (si+1) + '</span>' +
       '<span class="p num">' + (ps ? fmtKg(num(ps.kg,0)) + '×' + num(ps.reps,0) : '—') + '</span>' +
-      '<span class="v num">' + fmtKg(num(s.kg,0)) + '</span>' +
-      '<span class="v num">' + s.reps + '</span>' +
-      '<span class="rpe num">' + (s.rpe || '—') + '</span>' +
+      '<input class="cell num" data-kg="' + si + '" inputmode="decimal" enterkeyhint="done" value="' + fmtKg(num(s.kg,0)) + '" aria-label="משקל סט ' + (si+1) + ' בק״ג">' +
+      '<input class="cell num" data-reps="' + si + '" inputmode="numeric" enterkeyhint="done" value="' + s.reps + '" aria-label="חזרות סט ' + (si+1) + '">' +
       '<button class="st-ck' + (s.done ? ' on' : '') + '" data-ok="' + si + '" aria-pressed="' + !!s.done + '" aria-label="סימון סט ' + (si+1) + ' כבוצע">' +
         (s.done ? svgIcon('i-check') : '') + '</button>' +
     '</div>';
   }).join('');
 
-  /* ---- עריכת הסט הנבחר ---- */
-  var ss = e.sets[sel], ed = '';
-  if(ss){
-    ed = '<div class="card ed"><div class="ed-h"><b>סט ' + (sel+1) + '</b>' +
-        (e.sets.length > 1 ? '<button class="dots-btn" data-del="' + sel + '" aria-label="מחיקת סט ' + (sel+1) + '">' + svgIcon('i-trash') + '</button>' : '') + '</div>' +
-      '<div class="ed-st">' +
-        '<div><span class="lbl">משקל (ק״ג)</span>' + stepperHTML({ label:'משקל סט ' + (sel+1), value:ss.kg, display:fmtKg(ss.kg), unit:'ק״ג' }) + '</div>' +
-        '<div><span class="lbl">חזרות</span>' + stepperHTML({ label:'חזרות סט ' + (sel+1), value:ss.reps, display:ss.reps, unit:'חז׳' }) + '</div>' +
-      '</div>' +
-      '<div class="rpe-row" role="group" aria-label="מאמץ (RPE)"><span class="lbl">RPE</span>' + [6,7,8,9,10].map(function(r){
-        return '<button data-rpe="' + r + '" aria-pressed="' + (ss.rpe === r) + '">' + r + '</button>';
-      }).join('') + '</div>' +
-      '<button class="btn ' + (ss.done ? 'btn-ghost' : 'btn-primary') + ' btn-full" data-ok="' + sel + '">' +
-        (ss.done ? 'ביטול סימון' : svgIcon('i-check') + 'סט ' + (sel+1) + ' בוצע') + '</button>' +
-    '</div>';
-  }
-
-  /* ---- סיכום נפח ---- */
-  var vol = entryVol(e);
-  var prevVol = prev ? prev.sets.reduce(function(a, s){ return a + num(s.kg,0) * num(s.reps,0); }, 0) : 0;
-
   return '<section class="tm-card' + (e.skipped ? ' skipped' : '') + '" aria-label="' + esc(name) + '">' +
-    '<div class="tm-top"><span>תרגיל ' + (i+1) + ' מתוך ' + active.entries.length + '</span>' +
-      '<span class="num">' + doneCount + '/' + e.sets.length + ' סטים</span></div>' +
+    '<div class="tm-top"><span>תרגיל ' + (i+1) + ' מתוך ' + active.entries.length + (e.skipped ? ' · דולג' : '') + '</span>' +
+      '<button class="dots-btn" data-more aria-label="אפשרויות לתרגיל">' + svgIcon('i-dots') + '</button></div>' +
     '<div><div class="tm-name' + (e.skipped ? ' skip' : '') + '">' + esc(name) + '</div>' +
-      '<div class="tm-mus">' + musclesOf(e).map(function(m){ return MUSCLES[m]; }).join(' · ') + ' · יעד ' + repLabel(e) + ' חז׳</div>' +
-      (e.sub ? '<div class="tm-sub">במקום ' + esc(e.name) + '</div>' : '') +
+      '<div class="tm-mus">' + (MUSCLES[e.primary] || '') + ' · יעד ' + repLabel(e) + ' חזרות' +
+        (e.sub ? ' · במקום ' + esc(e.name) : '') + '</div>' +
     '</div>' +
-    rm + hint +
+    hint +
     '<div class="st-tbl">' +
-      '<div class="st-r st-h" aria-hidden="true"><span>סט</span><span>קודם</span><span>ק״ג</span><span>חזרות</span><span>RPE</span><span>✓</span></div>' +
+      '<div class="st-r st-h" aria-hidden="true"><span>סט</span><span>קודם</span><span>ק״ג</span><span>חזרות</span><span>✓</span></div>' +
       rows +
       '<button class="add-row" data-add>+ הוספת סט</button>' +
     '</div>' +
-    ed +
-    '<div class="sum"><span>נפח בתרגיל עד עכשיו</span><span><b class="num">' + Math.round(vol).toLocaleString('he-IL') + ' ק״ג</b>' +
-      (vol && prevVol ? deltaHTML(pctDelta(prevVol, vol)) : '') + '</span></div>' +
-    '<button class="tm-next" data-next>' + (isLast ? svgIcon('i-check') + 'סיום אימון' : 'סיום תרגיל · לתרגיל הבא') + '</button>' +
-    '<div class="tm-actions">' +
-      '<button class="btn ' + (e.skipped ? 'btn-teal' : 'btn-ghost') + '" data-skip>' + svgIcon('i-skip') + (e.skipped ? 'בטל דילוג' : 'דלג על התרגיל') + '</button>' +
-      '<button class="btn btn-ghost" data-sub>' + svgIcon('i-swap') + 'תרגיל חלופי</button>' +
-    '</div>' +
-    '<div class="note-wrap">' + svgIcon('i-note') +
-      '<textarea data-note placeholder="הערה לאימון כולו…" aria-label="הערה לאימון">' + esc(active.note || '') + '</textarea></div>' +
+    '<button class="tm-next" data-next>' + (isLast ? svgIcon('i-check') + 'סיום אימון' : 'לתרגיל הבא') + '</button>' +
   '</section>';
 }
 function bindWorkoutCard(card, e, i){
@@ -2007,59 +1918,27 @@ function bindWorkoutCard(card, e, i){
   function redraw(){ saveActive(); refreshCard(i); }
 
   card.querySelectorAll('[data-ok]').forEach(function(b){
-    b.addEventListener('click', function(ev){
-      ev.stopPropagation();
-      var si = +b.dataset.ok, s = e.sets[si];
-      s.done = !s.done;
-      if(s.done){
-        if(navigator.vibrate){ try{ navigator.vibrate(12); }catch(err){} }
-        /* מעבר אוטומטי לסט הבא שלא בוצע */
-        var nx = -1;
-        for(var k = si + 1; k < e.sets.length; k++) if(!e.sets[k].done){ nx = k; break; }
-        e.sel = nx >= 0 ? nx : si;
-      }else e.sel = si;
-      redraw();
-    });
-  });
-  card.querySelectorAll('[data-row]').forEach(function(row){
-    row.addEventListener('click', function(){
-      var si = +row.dataset.row;
-      if(selOf(e) === si) return;
-      e.sel = si; redraw();
-    });
-  });
-
-  var sel = selOf(e), ss = e.sets[sel];
-  var stps = card.querySelectorAll('.ed .stp');
-  if(ss && stps.length === 2){
-    bindStepper(stps[0], {
-      get: function(){ return ss.kg; },
-      set: function(v){ ss.kg = Math.max(0, Math.round(v * 2) / 2); redraw(); },
-      step: KG_STEP, decimal: true
-    });
-    bindStepper(stps[1], {
-      get: function(){ return ss.reps; },
-      set: function(v){ ss.reps = clamp(Math.round(v), 1, 100); redraw(); },
-      step: REP_STEP
-    });
-  }
-  card.querySelectorAll('[data-rpe]').forEach(function(b){
     b.addEventListener('click', function(){
-      var r = +b.dataset.rpe;
-      ss.rpe = ss.rpe === r ? undefined : r;
+      var s = e.sets[+b.dataset.ok];
+      s.done = !s.done;
+      if(s.done && navigator.vibrate){ try{ navigator.vibrate(12); }catch(err){} }
       redraw();
     });
   });
-  var del = card.querySelector('[data-del]');
-  if(del) del.addEventListener('click', function(){
-    e.sets.splice(+del.dataset.del, 1);
-    e.sel = Math.min(+del.dataset.del, e.sets.length - 1);
-    redraw();
+  card.querySelectorAll('input.cell').forEach(function(inp){
+    var isKg = inp.hasAttribute('data-kg');
+    var s = e.sets[+(isKg ? inp.dataset.kg : inp.dataset.reps)];
+    inp.addEventListener('focus', function(){ inp.select(); });
+    inp.addEventListener('keydown', function(ev){ if(ev.key === 'Enter'){ ev.preventDefault(); inp.blur(); } });
+    inp.addEventListener('change', function(){
+      if(isKg){ s.kg = Math.max(0, Math.round(num(inp.value.replace(',', '.'), s.kg) * 2) / 2); inp.value = fmtKg(s.kg); }
+      else { s.reps = clamp(Math.round(num(inp.value, s.reps)), 1, 100); inp.value = s.reps; }
+      saveActive();
+    });
   });
   card.querySelector('[data-add]').addEventListener('click', function(){
     var lastSet = e.sets[e.sets.length - 1];
     e.sets.push({ kg: lastSet ? lastSet.kg : 20, reps: lastSet ? lastSet.reps : e.reps, done:false });
-    e.sel = e.sets.length - 1;
     redraw();
   });
   var apply = card.querySelector('[data-apply]');
@@ -2073,25 +1952,32 @@ function bindWorkoutCard(card, e, i){
     tmIndex = i + 1; active.idx = tmIndex; saveActive();
     scrollToCard(tmIndex); updateWorkoutHeader();
   });
-  card.querySelector('[data-skip]').addEventListener('click', function(){
-    e.skipped = !e.skipped;
-    if(e.skipped) e.sets.forEach(function(s){ s.done = false; });
-    redraw();
-  });
-  card.querySelector('[data-sub]').addEventListener('click', function(){
-    askText({ title:'תרגיל חלופי', text:'במקום "' + e.name + '"', value:e.sub || '', placeholder:'שם התרגיל החלופי', list:true, ok:'החלפה' })
-      .then(function(v){
-        if(v === null) return;
-        e.sub = v || undefined;
+  card.querySelector('[data-more]').addEventListener('click', function(){
+    var opts = [
+      { title: e.skipped ? 'ביטול דילוג' : 'דילוג על התרגיל', sub: e.skipped ? 'החזרת התרגיל לאימון' : 'התרגיל לא יירשם באימון', icon:'i-skip', value:'skip' },
+      { title:'תרגיל חלופי', sub:'במקום ' + e.name, icon:'i-swap', tone:'t', value:'sub' },
+      { title:'הערה לאימון', sub: active.note ? active.note : 'הוספת הערה חופשית', icon:'i-note', value:'note' }
+    ];
+    if(e.sets.length > 1) opts.push({ title:'הסרת הסט האחרון', sub:'סט ' + e.sets.length, icon:'i-trash', tone:'d', value:'del' });
+    askOptions({ title: e.sub || e.name, options: opts }).then(function(v){
+      if(v === 'skip'){
+        e.skipped = !e.skipped;
+        if(e.skipped) e.sets.forEach(function(s){ s.done = false; });
         redraw();
-        toast(v ? 'הוחלף ל-' + v : 'חזרה לתרגיל המקורי');
-      });
-  });
-  var note = card.querySelector('[data-note]');
-  note.addEventListener('input', function(){
-    active.note = note.value;
-    document.querySelectorAll('[data-note]').forEach(function(t){ if(t !== note) t.value = note.value; });
-    saveActive();
+      }else if(v === 'sub'){
+        askText({ title:'תרגיל חלופי', text:'במקום "' + e.name + '"', value:e.sub || '', placeholder:'שם התרגיל החלופי', list:true, ok:'החלפה' })
+          .then(function(t){
+            if(t === null) return;
+            e.sub = t || undefined; redraw();
+            toast(t ? 'הוחלף ל-' + t : 'חזרה לתרגיל המקורי');
+          });
+      }else if(v === 'note'){
+        askText({ title:'הערה לאימון', value:active.note || '', placeholder:'למשל: כאב קל בכתף', ok:'שמירה' })
+          .then(function(t){ if(t === null) return; active.note = t; saveActive(); toast(t ? 'ההערה נשמרה' : 'ההערה נמחקה'); });
+      }else if(v === 'del'){
+        e.sets.pop(); redraw();
+      }
+    });
   });
 }
 function refreshCard(i){
